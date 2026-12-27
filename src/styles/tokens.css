@@ -1,0 +1,224 @@
+/* KineTrust (動信護盾) design tokens — Swiss Financial-Clinical Vault.
+ * Strict CSP style-src 'self' compliant: all dynamic colors, accessibility
+ * modes, and typography live here rather than inline style attributes.
+ */
+:root {
+  /* Surface & Structural Hairlines */
+  --kt-canvas: #f6f7f9;
+  --kt-surface: #ffffff;
+  --kt-surface-subtle: #eef2f6;
+  --kt-surface-frosted: rgba(246, 247, 249, 0.88);
+  --kt-border: #dce2ea;
+  --kt-border-strong: #c3ccd8;
+  /* WCAG 1.4.11 Non-Text Contrast >= 3:1 on #ffffff (4.76:1) for form controls */
+  --kt-input-border: #64748b;
+
+  /* Authority & Clinical Signals (all >= 4.5:1 on white) */
+  --kt-cobalt: #0f3d8c;
+  --kt-cobalt-hover: #0b2f6d;
+  --kt-cobalt-tint: #e7eef9;
+  --kt-teal: #0b6e69;
+  --kt-teal-tint: #e3f2f1;
+  --kt-amber: #a85300;
+  --kt-amber-tint: #fbefe2;
+  --kt-vermilion: #b42318;
+  --kt-vermilion-tint: #fbeae8;
+  --kt-slate-chart: #64748b;
+
+  /* Typography Ink */
+  --kt-text: #111827;
+  --kt-text-secondary: #475569;
+  --kt-text-on-cobalt: #ffffff;
+  --kt-focus: #0f3d8c;
+
+  /* Self-hosted Font Families (imported via @fontsource in src/main.tsx) */
+  --kt-font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', 'PingFang HK', 'Noto Sans HK', sans-serif;
+  --kt-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --kt-font-calm: 'Atkinson Hyperlegible', 'IBM Plex Sans', 'PingFang HK', 'Noto Sans HK', sans-serif;
+  --kt-weight-heading: 600;
+
+  /* Type Scale */
+  --kt-text-xs: 0.75rem;
+  --kt-text-sm: 0.875rem;
+  --kt-text-base: 1rem;
+  --kt-text-lg: 1.125rem;
+  --kt-text-xl: 1.375rem;
+  --kt-text-2xl: 1.75rem;
+  --kt-text-3xl: 2.25rem;
+  --kt-leading: 1.55;
+
+  /* Spacing Rhythm */
+  --kt-space-1: 4px;
+  --kt-space-2: 8px;
+  --kt-space-3: 12px;
+  --kt-space-4: 16px;
+  --kt-space-5: 24px;
+  --kt-space-6: 32px;
+  --kt-space-7: 48px;
+  --kt-space-8: 64px;
+
+  /* Geometry & Whisper Navy Elevation */
+  --kt-radius-sm: 4px;
+  --kt-radius: 8px;
+  --kt-radius-lg: 12px;
+  --kt-radius-pill: 9999px;
+  --kt-shadow-1: 0 1px 3px rgba(15, 61, 140, 0.06);
+  --kt-shadow-2: 0 8px 24px rgba(15, 61, 140, 0.08), 0 2px 6px rgba(15, 61, 140, 0.04);
+
+  /* Layout & Touch Targets */
+  --kt-topbar-h: 60px;
+  --kt-container-max: 1360px;
+  --kt-card-pad: 20px;
+  --kt-target: 44px;
+
+  /* Restrained Motion Tokens */
+  --kt-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --kt-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --kt-duration: 180ms;
+  --kt-dur-press: 140ms;
+  --kt-dur-panel: 180ms;
+  --kt-dur-check: 220ms;
+}
+
+/* OT Low-Stimulus Calm Mode: WCAG 2.2 AAA (>=56px targets) + W3C COGA.
+ * Accepts both canonical data-calm="true" and data-ot-calm="true" on <html>.
+ */
+:root[data-calm='true'],
+:root[data-ot-calm='true'] {
+  --kt-font-sans: var(--kt-font-calm);
+  --kt-weight-heading: 700;
+  --kt-text-base: 1.25rem;
+  --kt-text-sm: 1.125rem;
+  --kt-text-xs: 1rem;
+  --kt-text-lg: 1.375rem;
+  --kt-text-xl: 1.5rem;
+  --kt-text-2xl: 1.875rem;
+  --kt-leading: 1.68;
+  --kt-target: 56px;
+  --kt-card-pad: 28px;
+  --kt-duration: 0ms;
+  --kt-dur-press: 0ms;
+  --kt-dur-panel: 0ms;
+  --kt-dur-check: 0ms;
+  --kt-shadow-1: none;
+  --kt-shadow-2: none;
+}
+
+/* High-Contrast AAA Mode (>= 15:1 body ink & primary cobalt on white) */
+:root[data-high-contrast='true'] {
+  --kt-canvas: #ffffff;
+  --kt-surface: #ffffff;
+  --kt-surface-subtle: #f1f5f9;
+  --kt-surface-frosted: #ffffff;
+  --kt-border: #1e293b;
+  --kt-border-strong: #000000;
+  --kt-input-border: #000000;
+  --kt-text: #000000;
+  --kt-text-secondary: #111827;
+  --kt-cobalt: #002366;
+  --kt-cobalt-hover: #001540;
+  --kt-cobalt-tint: #dbeafe;
+  --kt-teal: #004d40;
+  --kt-teal-tint: #ccfbf1;
+  --kt-amber: #6c3300;
+  --kt-amber-tint: #ffedd5;
+  --kt-vermilion: #7f0000;
+  --kt-vermilion-tint: #fee2e2;
+  --kt-focus: #000000;
+  --kt-shadow-1: none;
+  --kt-shadow-2: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --kt-duration: 0ms;
+    --kt-dur-press: 0ms;
+    --kt-dur-panel: 0ms;
+    --kt-dur-check: 0ms;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --kt-surface-frosted: #ffffff;
+  }
+}
+
+/* Base Reset & Browser Surface Polish */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  color-scheme: light;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--kt-canvas);
+  color: var(--kt-text);
+  font-family: var(--kt-font-sans);
+  font-size: var(--kt-text-base);
+  line-height: var(--kt-leading);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+img,
+svg,
+canvas {
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--kt-cobalt-tint);
+  color: var(--kt-cobalt);
+}
+
+input,
+textarea {
+  caret-color: var(--kt-cobalt);
+}
+
+a {
+  color: var(--kt-cobalt);
+  text-underline-offset: 0.18em;
+}
+
+/* Tabular Numeric & Monospace Utilities */
+.kt-num,
+.kt-mono {
+  font-family: var(--kt-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.kt-tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keyboard Focus Ring */
+:focus-visible {
+  outline: 2px solid var(--kt-focus);
+  outline-offset: 2px;
+}
+
+:root[data-high-contrast='true'] :focus-visible {
+  outline-width: 3px;
+}
+
+.kt-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

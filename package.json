@@ -1,0 +1,32 @@
+{
+  "name": "kinetrust",
+  "private": true,
+  "version": "0.1.0",
+  "description": "KineTrust: on-device neuro-inclusive coercion shield for payments with kinematic duress DSP, 5-language scam-context NLP, 4-agent consensus, and ECDSA Zero-PII attestation.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.1.0",
+    "@fontsource/ibm-plex-mono": "^5.1.0",
+    "@fontsource/ibm-plex-sans": "^5.1.0",
+    "lucide-react": "^0.460.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^5.6.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

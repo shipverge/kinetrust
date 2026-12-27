@@ -1,0 +1,405 @@
+/* KineTrust (動信護盾) — Restrained GPU-Composited Motion Layer
+ * Philosophy: emil-design-eng + apple-design + find-animation-opportunities + animation-performance
+ *
+ * Hard Guarantees:
+ * - Strict CSP compatible (style-src 'self', zero inline styles required)
+ * - GPU-composited properties ONLY (transform & opacity; stroke-dashoffset solely for SVG checkmark path)
+ * - Zero layout-thrashing properties, zero transition: all, zero ease-in, zero scale(0), zero will-change abuse
+ * - High-frequency controls (language, tabs, scenarios, currency) & data readouts run at 0ms instant
+ * - Full disablement under :root[data-calm='true'], :root[data-ot-calm='true'] (except opt-in slow OT breathing pacer),
+ *   and @media (prefers-reduced-motion: reduce) (all vestibular/looping motion off; final states stay visible)
+ */
+
+:root {
+  --kt-ease-press: cubic-bezier(0.22, 1, 0.36, 1);
+  --kt-ease-breath: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  --kt-dur-press: 140ms;
+  --kt-dur-verdict: 180ms;
+  --kt-dur-check: 220ms;
+  --kt-dur-dag-pulse: 1800ms;
+  --kt-breath-cycle: 16s; /* True 4-4-4-4 box breathing: 4s inhale, 4s hold, 4s exhale, 4s hold */
+}
+
+/* --------------------------------------------------------------------------
+ * 1. Tactile Apple / Emil Press Feedback (140ms, scale 0.97, pointer-down response)
+ * -------------------------------------------------------------------------- */
+.kt-btn,
+.kt-tour__chip {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--kt-dur-press) var(--kt-ease-press),
+    opacity var(--kt-dur-press) var(--kt-ease-press);
+}
+
+.kt-btn:active:not(:disabled),
+.kt-tour__chip:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Touch-device sticky-hover guard: hover visual response ONLY on fine pointers */
+@media (hover: hover) and (pointer: fine) {
+  .kt-btn:hover:not(:disabled),
+  .kt-tour__chip:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+
+  .kt-dag__node:hover {
+    opacity: 0.94;
+  }
+}
+
+/* High-contrast AAA guard: never reduce ink contrast via opacity on hover */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-high-contrast='true'] .kt-btn:hover:not(:disabled),
+  :root[data-high-contrast='true'] .kt-tour__chip:hover:not(:disabled),
+  :root[data-high-contrast='true'] .kt-dag__node:hover {
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 2. Instant 0ms High-Frequency Controls & Functional Data (remove-animations)
+ *    Keyboard-initiated tabs, EN/繁中 toggle, scenario presets, currency switch,
+ *    numeric telemetry, data tables, FFT bars, waveforms, and ROI chart bars.
+ * -------------------------------------------------------------------------- */
+.kt-tab,
+[role='tab'],
+[role='tabpanel'],
+.kt-lang__btn,
+.kt-currency-btn,
+.kt-scenario-btn,
+.kt-scenario-chip,
+.kt-instant,
+[data-motion='instant'],
+.kt-num,
+.kt-table,
+.kt-table tr,
+.kt-table td,
+.kt-fft-bar,
+.kt-wave-raw,
+.kt-wave-filtered,
+.kt-roi-bar {
+  animation: none;
+  transition: none;
+}
+
+.kt-tab:active,
+[role='tab']:active,
+.kt-lang__btn:active,
+.kt-currency-btn:active,
+.kt-scenario-btn:active,
+.kt-scenario-chip:active {
+  transform: none;
+}
+
+/* --------------------------------------------------------------------------
+ * 3. Smooth SVG Stroke-Draw Checkmark (Copy-to-Check buttons)
+ *    Expected usage: <path pathLength="1" className="kt-check-path" ... />
+ *    Supports both conditional mount (keyframe) and state toggle (.is-drawn / [data-copied='true']).
+ * -------------------------------------------------------------------------- */
+@keyframes kt-check-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0.6;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.kt-check-path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: kt-check-draw var(--kt-dur-check) var(--kt-ease-press) forwards;
+}
+
+.kt-copy-check__path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--kt-dur-check) var(--kt-ease-press),
+    opacity var(--kt-dur-press) var(--kt-ease-press);
+  opacity: 0;
+}
+
+.kt-copy-check__path.is-drawn,
+[data-copied='true'] .kt-copy-check__path,
+[data-copied='true'] .kt-check-path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+ * 4. Calm, Medically Calibrated 4-Second Box-Breathing Ring (OT Safe Screen)
+ *    4s Inhale -> 4s Hold -> 4s Exhale -> 4s Hold = 16s cycle (GPU scale + opacity only).
+ *    Paused when [data-running='false'] or [data-paused='true'].
+ * -------------------------------------------------------------------------- */
+@keyframes kt-box-breath {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.72;
+  }
+  25% {
+    /* 4s Inhale complete */
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  50% {
+    /* 4s Hold full */
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  75% {
+    /* 4s Exhale complete */
+    transform: scale(0.82);
+    opacity: 0.72;
+  }
+  100% {
+    /* 4s Hold empty */
+    transform: scale(0.82);
+    opacity: 0.72;
+  }
+}
+
+@keyframes kt-box-breath-gentle {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.86;
+  }
+  25% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(0.92);
+    opacity: 0.86;
+  }
+  100% {
+    transform: scale(0.92);
+    opacity: 0.86;
+  }
+}
+
+.kt-breath-ring {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: kt-box-breath var(--kt-breath-cycle) var(--kt-ease-breath) infinite;
+}
+
+.kt-breath-ring[data-running='false'],
+.kt-breath-ring[data-paused='true'] {
+  animation-play-state: paused;
+}
+
+/* --------------------------------------------------------------------------
+ * 5. Crisp Non-Flashy Verdict Badge & State Panel Entrance (Never scale(0))
+ * -------------------------------------------------------------------------- */
+@keyframes kt-verdict-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.kt-verdict-badge {
+  transform-origin: center;
+  animation: kt-verdict-enter var(--kt-dur-verdict) var(--kt-ease-press) both;
+}
+
+.kt-panel-reveal {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity var(--kt-dur-verdict) var(--kt-ease-press),
+    transform var(--kt-dur-verdict) var(--kt-ease-press);
+}
+
+@starting-style {
+  .kt-panel-reveal {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 6. Subtle DAG Pulse — STRICTLY for Active Deliberation Step Only
+ *    Slow 1.8s gentle opacity/halo cycle (well below WCAG 2.3.1 flash limit).
+ * -------------------------------------------------------------------------- */
+@keyframes kt-dag-step-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.68;
+  }
+}
+
+@keyframes kt-dag-halo-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.42;
+  }
+  70% {
+    transform: scale(1.06);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.06);
+    opacity: 0;
+  }
+}
+
+.kt-dag__node {
+  transition: opacity var(--kt-dur-verdict) var(--kt-ease-press);
+}
+
+.kt-dag__edge {
+  transition: opacity var(--kt-dur-verdict) var(--kt-ease-press);
+}
+
+.kt-dag-step--active,
+.kt-dag__node--active {
+  animation: kt-dag-step-pulse var(--kt-dur-dag-pulse) var(--kt-ease-breath) infinite;
+}
+
+.kt-dag-pulse-ring {
+  transform-origin: center;
+  transform-box: fill-box;
+  pointer-events: none;
+  animation: kt-dag-halo-pulse var(--kt-dur-dag-pulse) var(--kt-ease-press) infinite;
+}
+
+/* --------------------------------------------------------------------------
+ * 7. OT Low-Stimulus Calm Mode (:root[data-calm='true'] / [data-ot-calm='true'])
+ *    Disable all motion & transitions EXCEPT the user-started slow breathing pacer.
+ * -------------------------------------------------------------------------- */
+:root[data-calm='true'] .kt-btn,
+:root[data-ot-calm='true'] .kt-btn,
+:root[data-calm='true'] .kt-tour__chip,
+:root[data-ot-calm='true'] .kt-tour__chip,
+:root[data-calm='true'] .kt-check-path,
+:root[data-ot-calm='true'] .kt-check-path,
+:root[data-calm='true'] .kt-copy-check__path,
+:root[data-ot-calm='true'] .kt-copy-check__path,
+:root[data-calm='true'] .kt-verdict-badge,
+:root[data-ot-calm='true'] .kt-verdict-badge,
+:root[data-calm='true'] .kt-panel-reveal,
+:root[data-ot-calm='true'] .kt-panel-reveal,
+:root[data-calm='true'] .kt-dag__node,
+:root[data-ot-calm='true'] .kt-dag__node,
+:root[data-calm='true'] .kt-dag__edge,
+:root[data-ot-calm='true'] .kt-dag__edge,
+:root[data-calm='true'] .kt-dag-step--active,
+:root[data-ot-calm='true'] .kt-dag-step--active,
+:root[data-calm='true'] .kt-dag__node--active,
+:root[data-ot-calm='true'] .kt-dag__node--active,
+:root[data-calm='true'] .kt-dag-pulse-ring,
+:root[data-ot-calm='true'] .kt-dag-pulse-ring,
+:root[data-calm='true'] .kt-breath-ring,
+:root[data-ot-calm='true'] .kt-breath-ring {
+  animation: none;
+  transition: none;
+}
+
+:root[data-calm='true'] .kt-btn:active:not(:disabled),
+:root[data-ot-calm='true'] .kt-btn:active:not(:disabled),
+:root[data-calm='true'] .kt-tour__chip:active:not(:disabled),
+:root[data-ot-calm='true'] .kt-tour__chip:active:not(:disabled),
+:root[data-calm='true'] .kt-verdict-badge,
+:root[data-ot-calm='true'] .kt-verdict-badge,
+:root[data-calm='true'] .kt-panel-reveal,
+:root[data-ot-calm='true'] .kt-panel-reveal,
+:root[data-calm='true'] .kt-dag-pulse-ring,
+:root[data-ot-calm='true'] .kt-dag-pulse-ring {
+  transform: none;
+}
+
+/* Keep icons, badges, and active nodes crisp & fully visible when motion is off */
+:root[data-calm='true'] .kt-check-path,
+:root[data-ot-calm='true'] .kt-check-path,
+:root[data-calm='true'] .kt-copy-check__path.is-drawn,
+:root[data-ot-calm='true'] .kt-copy-check__path.is-drawn,
+:root[data-calm='true'] [data-copied='true'] .kt-copy-check__path,
+:root[data-ot-calm='true'] [data-copied='true'] .kt-copy-check__path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+:root[data-calm='true'] .kt-dag-pulse-ring,
+:root[data-ot-calm='true'] .kt-dag-pulse-ring {
+  opacity: 0;
+}
+
+/* Exception: slow, gentle, opt-in OT breathing pacer when explicitly running */
+:root[data-calm='true'] .kt-breath-ring[data-running='true'],
+:root[data-ot-calm='true'] .kt-breath-ring[data-running='true'] {
+  animation: kt-box-breath-gentle var(--kt-breath-cycle) var(--kt-ease-breath) infinite;
+}
+
+/* --------------------------------------------------------------------------
+ * 8. OS Reduced Motion (@media (prefers-reduced-motion: reduce))
+ *    Always wins — disables ALL animations & transitions including breathing ring.
+ * -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .kt-btn,
+  .kt-tour__chip,
+  .kt-check-path,
+  .kt-copy-check__path,
+  .kt-verdict-badge,
+  .kt-panel-reveal,
+  .kt-dag__node,
+  .kt-dag__edge,
+  .kt-dag-step--active,
+  .kt-dag__node--active,
+  .kt-dag-pulse-ring,
+  .kt-breath-ring,
+  .kt-breath-ring[data-running='true'],
+  :root[data-calm='true'] .kt-breath-ring[data-running='true'],
+  :root[data-ot-calm='true'] .kt-breath-ring[data-running='true'] {
+    animation: none;
+    transition: none;
+  }
+
+  .kt-btn:active:not(:disabled),
+  .kt-tour__chip:active:not(:disabled),
+  .kt-verdict-badge,
+  .kt-panel-reveal,
+  .kt-dag-pulse-ring,
+  .kt-breath-ring,
+  .kt-breath-ring[data-running='true'] {
+    transform: none;
+  }
+
+  .kt-check-path,
+  .kt-copy-check__path.is-drawn,
+  [data-copied='true'] .kt-copy-check__path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  .kt-verdict-badge,
+  .kt-panel-reveal,
+  .kt-breath-ring,
+  .kt-dag-step--active,
+  .kt-dag__node--active {
+    opacity: 1;
+  }
+
+  .kt-dag-pulse-ring {
+    opacity: 0;
+  }
+}
